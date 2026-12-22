@@ -1,0 +1,6 @@
+# Copie este arquivo para terraform.tfvars e preencha o seu e-mail.
+# O terraform.tfvars não sobe para o GitHub (está no .gitignore).
+alert_email = "seu-email@exemplo.com.br"
+
+# Opcional: só mude se o domínio do site mudar.
+# allowed_origin = "https://www.qualitecautomacao.com.br"

@@ -1,0 +1,14 @@
+# Terraform: estado e variáveis locais nunca sobem para o GitHub
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+*.tfvars
+!terraform.tfvars.example
+crash.log
+
+# Pacote da Lambda gerado pelo Terraform
+*.zip
+
+# Python
+__pycache__/
