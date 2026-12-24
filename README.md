@@ -2,15 +2,18 @@
 
 Sistema serverless que transforma a landing page em cadastro de clientes
 interessados: o visitante preenche o formulário, o lead fica guardado e a
-Qualitec recebe aviso na hora. Três landings prontas, todas com
-diagnóstico gratuito de 30 minutos e a mesma API/Lambda:
+Qualitec recebe aviso na hora. Quatro landings prontas, todas com
+diagnóstico gratuito e a mesma API/Lambda:
 
 - **Clínicas** (`landing/clinicas.html`, segmento `clinicas`)
 - **Escritórios** (`landing/escritorios.html`, segmento `escritorios`)
 - **Condomínios** (`landing/condominios.html`, segmento `condominios`,
   público: síndico e administradora)
+- **Consultoria** (`landing/consultoria.html`, segmento `consultoria`,
+  público: escritórios de contabilidade, advocacia, arquitetura,
+  obras e engenharia; diagnóstico de rotinas de até 1 hora)
 
-Serviços oferecidos nas três páginas: controle de acesso facial,
+Serviços oferecidos nas páginas de clínicas, escritórios e condomínios: controle de acesso facial,
 **controle de ponto por facial** (registro de jornada da equipe, diferente
 do controle de acesso, que trata de quem entra), CFTV, Wi-Fi e rede,
 telefonia IP, **alarme de incêndio**, **suporte a TI**, nuvem e backup,
@@ -22,7 +25,8 @@ diagnóstico geral.
 Visitante
    |
    v
-Landing pages /clinicas.html, /escritorios.html, /condominios.html        (S3 privado + CloudFront + HTTPS, já existe)
+Landing pages /clinicas.html, /escritorios.html,
+/condominios.html, /consultoria.html        (S3 privado + CloudFront + HTTPS, já existe)
    |  POST JSON
    v
 API Gateway HTTP API  POST /leads  (CORS só do domínio do site, throttling)
@@ -42,7 +46,7 @@ log dela.
 ## Estrutura
 
 - `landing/clinicas.html`, `landing/escritorios.html`,
-  `landing/condominios.html` — páginas completas, sem dependências
+  `landing/condominios.html`, `landing/consultoria.html` — páginas completas, sem dependências
   externas, mesmo padrão visual e técnico; muda texto, dores e o campo
   `segmento` enviado à API.
 - `lambda/handler.py` — a Lambda que recebe, valida e grava o lead.
@@ -82,22 +86,24 @@ e o site já no ar (S3 + CloudFront).
 4. **Ligue as landings na API**
 
    Em cada arquivo de `landing/` (`clinicas.html`, `escritorios.html`,
-   `condominios.html`), ache a constante `API_URL` no topo do script e
-   cole a mesma URL do passo 2. É uma API só para as três páginas; o
+   `condominios.html`, `consultoria.html`), ache a constante `API_URL`
+   no topo do script e cole a mesma URL do passo 2. É uma API só para
+   as quatro páginas; o
    campo `segmento` de cada formulário diz de onde o lead veio.
 
 5. **Suba as landings no site**
 
-   Envie os três arquivos para o mesmo bucket S3 do site, na raiz, e
+   Envie os quatro arquivos para o mesmo bucket S3 do site, na raiz, e
    invalide o cache do CloudFront para eles. Ficam acessíveis em
    `https://www.qualitecautomacao.com.br/clinicas.html`,
-   `/escritorios.html` e `/condominios.html`:
+   `/escritorios.html`, `/condominios.html` e `/consultoria.html`:
 
    ```bash
    aws s3 cp landing/clinicas.html    s3://SEU-BUCKET/clinicas.html
    aws s3 cp landing/escritorios.html s3://SEU-BUCKET/escritorios.html
    aws s3 cp landing/condominios.html s3://SEU-BUCKET/condominios.html
-   aws cloudfront create-invalidation --distribution-id SUA-DISTRIBUICAO --paths "/clinicas.html" "/escritorios.html" "/condominios.html"
+   aws s3 cp landing/consultoria.html s3://SEU-BUCKET/consultoria.html
+   aws cloudfront create-invalidation --distribution-id SUA-DISTRIBUICAO --paths "/clinicas.html" "/escritorios.html" "/condominios.html" "/consultoria.html"
    ```
 
 6. **Teste de verdade**: abra a página, preencha com seus dados e confira
@@ -162,7 +168,7 @@ Estimativa realista: **menos de R$ 1 por mês** até a captação crescer muito.
 
 1. **Outras landings** reaproveitando a mesma API, por exemplo
    `/empresas` — muda o texto e o campo `segmento`. Clínicas,
-   escritórios e condomínios já estão prontas.
+   escritórios, condomínios e consultoria já estão prontas.
 2. **Aviso no WhatsApp** além do e-mail, para responder lead em minutos.
 3. **Lembrete de 24h**: EventBridge + Lambda que avisa se um lead ficar
    com status `novo` por mais de um dia sem contato.
